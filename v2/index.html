@@ -1122,6 +1122,9 @@
         }
 
         window.addEventListener('resize', applyPreviewScale);
+        // يعيد الحساب حين يتغير عرض المعاينة بعد اكتمال تحميل التنسيق
+        window.addEventListener('load', applyPreviewScale);
+        if (window.ResizeObserver) new ResizeObserver(applyPreviewScale).observe($('previewWrapper'));
 
         // Init
         // Remove stale saved data from older versions of this page
