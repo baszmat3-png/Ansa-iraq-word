@@ -551,8 +551,8 @@
                     <!-- Right Header (Arabic) -->
                     <div class="text-right leading-snug">
                         <div class="font-extrabold text-[15px] text-navy">جمهورية العراق</div>
-                        <div class="font-extrabold text-[14px] text-navy">وكالة الأنباء الحقوق العراقية</div>
-                        <div class="font-bold text-[12px] text-slate-700 mb-2">العلاقات العامة</div>
+                        <div class="font-extrabold text-[14px] text-navy" style="white-space:nowrap; font-size:15px">وكالة الأنباء الحقوق العراقية</div>
+                        <div class="font-bold text-[12px] text-slate-700 mb-2">مكتب المدير العام</div>
                         <div class="text-[12px] font-bold text-slate-800 space-y-0.5">
                             <div>العدد: <span id="docNumberAr" class="font-extrabold text-navy">ع.ع / ١٠٤٢</span></div>
                             <div>التاريخ: <span id="docDateAr" class="font-extrabold text-navy">٢١ / ١٢ / ٢٠٢٦</span></div>
@@ -1132,19 +1132,25 @@
     </script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
 <script>
+const WT_URL='https://xlbgcvoldlmvkjlnqjun.supabase.co/rest/v1/rpc/', WT_KEY='sb_publishable_rkM-lmkkQNwEyMMDDQ_law_2p8tGvWq';
 let wtTemplate='', wtPhoto='', wtRows=[];
-// الأرشيف محفوظ في هذا المتصفح فقط
 async function wtRpc(fn, args){
-  const all=JSON.parse(localStorage.getItem('wt_archive')||'[]');
-  const put=()=>{ try{ localStorage.setItem('wt_archive',JSON.stringify(all)); }catch(e){ throw new Error('امتلأت ذاكرة المتصفح، احذف كتباً قديمة'); } };
-  const rec=r=>({direction:r.direction,template:r.template,person_name:r.person,phone:r.phone,title:r.title,body:r.body,photo:r.photo,data:r.data,letter_date:r.data.dateAr});
-  if(fn==='wt_list') return all.slice().reverse();
-  const x=all.find(l=>l.id===args.i);
-  if(fn==='wt_save'){ const n=Math.max(0,...all.map(l=>l.number))+1; all.push({id:String(Date.now()),number:n,...rec(args.r)}); put(); return n; }
-  if(!x) throw new Error('الكتاب غير موجود');
-  if(fn==='wt_get') return x;
-  if(fn==='wt_update'){ Object.assign(x,rec(args.r)); put(); return x.number; }
-  all.splice(all.indexOf(x),1); put();
+  const p=localStorage.getItem('ansa_pass')||prompt('أدخل رمز دخول المنصة');
+  if(!p) throw new Error('لم يُدخل الرمز');
+  // القراءة تُعاد تلقائيًا عند انقطاع الشبكة؛ الحفظ والتعديل والحذف لا تُعاد حتى لا يتكرر الكتاب
+  const safe=(fn==='wt_list'||fn==='wt_get');
+  let r;
+  for(let k=0;;k++){
+    try{ r=await fetch(WT_URL+fn.replace('wt_','ansa_'),{method:'POST',headers:{apikey:WT_KEY,'Content-Type':'application/json'},body:JSON.stringify({p,...args})}); break; }
+    catch(e){
+      if(safe&&k<2){ await new Promise(z=>setTimeout(z,1200*(k+1))); continue; }
+      throw new Error(safe?'لا يوجد اتصال بالإنترنت. تحقق من الشبكة ثم أعد المحاولة.'
+        :'لا يوجد اتصال بالإنترنت، فلم يتأكد الحفظ.\nتحقق من الشبكة، وراجع تبويب «الصادر والوارد» هل ظهر الكتاب قبل أن تعيد الحفظ (حتى لا يتكرر). بياناتك في الصفحة لم تُمسح.');
+    }
+  }
+  const d=await r.json();
+  if(!r.ok){ if(d.message==='bad_pass'){localStorage.removeItem('ansa_pass'); throw new Error('الرمز غير صحيح');} throw new Error('تعذر الاتصال بقاعدة البيانات'); }
+  localStorage.setItem('ansa_pass',p); return d;
 }
 const wtWa=n=>{let d=toEn(n||'').replace(/\D/g,'').replace(/^00/,''); if(d.startsWith('0')) d='964'+d.slice(1); return d.length>=10?'https://wa.me/'+d:'';};
 function wtLinks(){
