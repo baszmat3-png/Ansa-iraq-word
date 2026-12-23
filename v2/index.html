@@ -770,7 +770,7 @@
             // رقم ٣ يُرسم بخط Cairo ليظهر بشكله العربي الصحيح بدل شكل الخط اليدوي
             $('docGreenDate').innerHTML = $('inputDateAr').value
                 .replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
-                .replace(/[٣۳3]/g, '<span style="font-family:Cairo,sans-serif;font-weight:700">٣</span>');
+                .replace(/[٣۳3]/g, '<span style="font-family:Cairo,sans-serif;font-weight:700;font-size:1.18em;line-height:0">٣</span>');
             $('docSubject').textContent = $('inputSubject').value;
             $('docRecipient').textContent = $('inputRecipient').value;
             $('docBody').textContent = $('inputBody').value;
